@@ -3,7 +3,6 @@
   const ready = cfg.SUPABASE_URL && !cfg.SUPABASE_URL.includes("YOUR-PROJECT") &&
                 cfg.SUPABASE_ANON_KEY && !cfg.SUPABASE_ANON_KEY.includes("YOUR_");
   const supabase = ready ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
-  const colors = ["Đen","Đỏ","Vàng","Tím","Xanh lá","Xanh biển","Xám","Hồng","Bạc kim","Cam","Trắng","Nâu"];
   const paper = ["Trắng","Đen","Nâu","Đỏ","Xanh lá","Hồng","Xanh biển"];
   const $ = id => document.getElementById(id);
   const money = n => new Intl.NumberFormat("vi-VN").format(n) + "đ";
@@ -12,11 +11,9 @@
   };
   const localDate = d => new Intl.DateTimeFormat("vi-VN",{day:"2-digit",month:"2-digit",year:"numeric"}).format(d);
   const fill = (id, list) => { $(id).innerHTML = list.map(x => `<option value="${x}">${x}</option>`).join(""); };
-  fill("inkColor", colors); fill("paperColor", paper);
-  $("mixOptions").innerHTML = colors.map(color =>
-    `<label class="check-wrap"><input type="checkbox" name="mixColor" value="${color}"> ${color}</label>`
-  ).join("");
   const mixInputs = [...$("mixOptions").querySelectorAll("input")];
+  fill("inkColor", mixInputs.map(input => input.value));
+  fill("paperColor", paper);
   const selectedMix = () => mixInputs.filter(input => input.checked).map(input => input.value);
   $("mixColors").addEventListener("change", event => {
     if (event.target === $("noMix") && $("noMix").checked) {
@@ -79,16 +76,25 @@
     const account = $("accountNumber");
     const status = $("copyStatus");
     try {
-      await navigator.clipboard.writeText(account.textContent);
+      await navigator.clipboard.writeText(account.value);
       status.textContent = "Đã sao chép số tài khoản.";
+      return;
     } catch {
-      const range = document.createRange();
-      range.selectNodeContents(account);
-      const selection = window.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-      status.textContent = "Đã bôi đen số tài khoản. Hãy sao chép phần được chọn.";
+      account.focus();
+      account.select();
+      account.setSelectionRange(0, account.value.length);
     }
+
+    let copied = false;
+    try {
+      copied = document.execCommand("copy");
+    } catch {
+      // Keep the account number selected for manual copying.
+    }
+    if (copied) $("copyAccount").focus();
+    status.textContent = copied
+      ? "Đã sao chép số tài khoản."
+      : "Đã chọn số tài khoản. Nhấn Ctrl+C hoặc chạm giữ và chọn Sao chép.";
   });
 
   $("orderForm").addEventListener("submit", async e => {
@@ -120,7 +126,7 @@
     }
     btn.disabled = true; btn.textContent = "Đang gửi đơn...";
     const {data,error} = await supabase.rpc("submit_order", { order_details: payload }).single();
-    btn.disabled = false; btn.innerHTML = 'Gửi đơn hàng <span>♡</span>';
+    btn.disabled = false; btn.textContent = "Gửi đơn hàng";
     if (error) {
       msg.className = "message error";
       msg.textContent = "Chưa gửi được đơn. Vui lòng thử lại hoặc liên hệ shop. (" + error.message + ")";

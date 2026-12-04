@@ -3,17 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8dce8">
+  <meta name="theme-color" content="#102b4b">
   <title>Pink Order | Đặt hàng</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
 </head>
 <body>
   <main class="page-shell">
     <header class="hero">
-      <div class="hero-mark">♡</div>
-      <p class="eyebrow">HANDMADE ORDER FORM</p>
       <h1>Đặt hàng của bạn</h1>
       <p class="subtitle">Điền thông tin bên dưới để gửi yêu cầu đặt hàng nhé!</p>
       <p class="payment-notice"><strong>Lưu ý: Thanh toán trước.</strong></p>
@@ -21,27 +19,40 @@
 
     <form id="orderForm" class="panel">
       <section class="form-section">
-        <div class="section-heading"><span class="section-number">01</span><div><h2>Thông tin đơn hàng</h2><p>Nhập chính xác tên Facebook để shop dễ liên hệ.</p></div></div>
+        <div class="section-heading"><div><h2>Thông tin đơn hàng</h2><p>Nhập chính xác tên Facebook để shop dễ liên hệ.</p></div></div>
         <label class="field"><span>Tên khách hàng <b>*</b></span><input id="customerName" maxlength="80" required placeholder="Tên Facebook của bạn"></label>
         <label class="field"><span>Text chính <b>*</b></span><input id="mainText" maxlength="160" required placeholder="Ví dụ: Hoa hồng"></label>
         <label class="field"><span>Text phụ</span><input id="subText" maxlength="160" placeholder="Không bắt buộc"></label>
       </section>
 
       <section class="form-section">
-        <div class="section-heading"><span class="section-number">02</span><div><h2>Màu sắc & kiểu hoàn thiện</h2><p>Chọn màu theo mong muốn của bạn.</p></div></div>
+        <div class="section-heading"><div><h2>Màu sắc & kiểu hoàn thiện</h2><p>Chọn màu theo mong muốn của bạn.</p></div></div>
         <label class="field"><span>Màu mực <b>*</b></span><select id="inkColor" required></select></label>
         <fieldset class="mix-field" id="mixColors">
           <legend>Mix màu</legend>
-          <p class="muted">Chọn một hoặc nhiều màu (+3.000đ mỗi màu).</p>
+          <p class="muted">Tích các màu bạn muốn mix. Mỗi màu thêm 3.000đ.</p>
           <label class="check-wrap no-mix"><input id="noMix" type="checkbox" checked> Không mix màu</label>
-          <div class="mix-options" id="mixOptions"></div>
+          <div class="mix-options" id="mixOptions">
+            <label class="mix-choice"><input type="checkbox" name="mixColor" value="Đen"><span class="swatch" style="--swatch:#22252b" aria-hidden="true"></span><span>Đen</span></label>
+            <label class="mix-choice"><input type="checkbox" name="mixColor" value="Đỏ"><span class="swatch" style="--swatch:#d33d4d" aria-hidden="true"></span><span>Đỏ</span></label>
+            <label class="mix-choice"><input type="checkbox" name="mixColor" value="Vàng"><span class="swatch" style="--swatch:#ffd34f" aria-hidden="true"></span><span>Vàng</span></label>
+            <label class="mix-choice"><input type="checkbox" name="mixColor" value="Tím"><span class="swatch" style="--swatch:#8e55b9" aria-hidden="true"></span><span>Tím</span></label>
+            <label class="mix-choice"><input type="checkbox" name="mixColor" value="Xanh lá"><span class="swatch" style="--swatch:#42936a" aria-hidden="true"></span><span>Xanh lá</span></label>
+            <label class="mix-choice"><input type="checkbox" name="mixColor" value="Xanh biển"><span class="swatch" style="--swatch:#2870bc" aria-hidden="true"></span><span>Xanh biển</span></label>
+            <label class="mix-choice"><input type="checkbox" name="mixColor" value="Xám"><span class="swatch" style="--swatch:#8d9baa" aria-hidden="true"></span><span>Xám</span></label>
+            <label class="mix-choice"><input type="checkbox" name="mixColor" value="Hồng"><span class="swatch" style="--swatch:#e989ae" aria-hidden="true"></span><span>Hồng</span></label>
+            <label class="mix-choice"><input type="checkbox" name="mixColor" value="Bạc kim"><span class="swatch" style="--swatch:#c3ccd5" aria-hidden="true"></span><span>Bạc kim</span></label>
+            <label class="mix-choice"><input type="checkbox" name="mixColor" value="Cam"><span class="swatch" style="--swatch:#f38742" aria-hidden="true"></span><span>Cam</span></label>
+            <label class="mix-choice"><input type="checkbox" name="mixColor" value="Trắng"><span class="swatch" style="--swatch:#ffffff" aria-hidden="true"></span><span>Trắng</span></label>
+            <label class="mix-choice"><input type="checkbox" name="mixColor" value="Nâu"><span class="swatch" style="--swatch:#89563c" aria-hidden="true"></span><span>Nâu</span></label>
+          </div>
         </fieldset>
         <label class="field"><span>Tỉa <b>*</b></span><select id="trim" required><option value="no">Không</option><option value="yes">Có (+5.000đ)</option></select></label>
         <label class="field"><span>Màu giấy <b>*</b></span><select id="paperColor" required></select></label>
       </section>
 
       <section class="form-section">
-        <div class="section-heading"><span class="section-number">03</span><div><h2>Thời gian hoàn thành</h2><p>Ngày đặt được ghi nhận tự động khi bạn gửi đơn.</p></div></div>
+        <div class="section-heading"><div><h2>Thời gian hoàn thành</h2><p>Ngày đặt được ghi nhận tự động khi bạn gửi đơn.</p></div></div>
         <div class="date-grid">
           <label class="field"><span>Ngày đặt</span><input id="orderDate" type="text" readonly></label>
           <label class="field"><span>Ngày hoàn mong muốn <b>*</b></span><input id="dueDate" type="date" required></label>
@@ -50,16 +61,16 @@
       </section>
 
       <section class="form-section">
-        <div class="section-heading"><span class="section-number">04</span><div><h2>Lưu ý thêm</h2><p>Ghi chú riêng nếu bạn có yêu cầu khác.</p></div></div>
+        <div class="section-heading"><div><h2>Lưu ý thêm</h2><p>Ghi chú riêng nếu bạn có yêu cầu khác.</p></div></div>
         <label class="field"><span>Nội dung lưu ý</span><textarea id="notes" rows="3" maxlength="1000" placeholder="Bạn có thể ghi chú tại đây..."></textarea></label>
       </section>
 
       <section class="form-section total-section">
-        <div class="section-heading"><span class="section-number">05</span><div><h2>Tạm tính đơn hàng</h2><p>Giá được cập nhật tự động theo lựa chọn của bạn.</p></div></div>
+        <div class="section-heading"><div><h2>Tạm tính đơn hàng</h2><p>Giá được cập nhật tự động theo lựa chọn của bạn.</p></div></div>
         <div class="price-lines">
           <div><span>Text chính (<strong id="wordCount">0</strong> chữ)</span><strong id="mainPrice">0đ</strong></div>
           <div><span>Text phụ</span><strong>Miễn phí</strong></div>
-          <div><span>Phụ phí mix màu</span><strong id="mixPrice">0đ</strong></div>
+          <div><span>Phụ phí mix màu</span><strong id="mixPrice" aria-live="polite">0đ</strong></div>
           <div><span>Phụ phí tỉa</span><strong id="trimPrice">0đ</strong></div>
           <div><span>Phụ phí ngày hoàn</span><strong id="rushPrice">—</strong></div>
         </div>
@@ -68,21 +79,21 @@
       </section>
 
       <section class="form-section payment-section">
-        <div class="section-heading"><span class="section-number">06</span><div><h2>Thanh toán</h2><p>Chuyển khoản theo thông tin bên dưới.</p></div></div>
+        <div class="section-heading"><div><h2>Thanh toán</h2><p>Chuyển khoản theo thông tin bên dưới.</p></div></div>
         <div class="bank-details">
-          <div class="bank-account"><span>Số tài khoản: <strong id="accountNumber">27129705032006</strong></span><button class="secondary-button" id="copyAccount" type="button">Sao chép số tài khoản</button></div>
+          <label class="account-label" for="accountNumber">Số tài khoản</label>
+          <div class="bank-account"><input id="accountNumber" type="text" value="27129705032006" readonly><button class="secondary-button" id="copyAccount" type="button">Sao chép số tài khoản</button></div>
           <div>Chủ tài khoản: <strong>Hoang Quynh Phuong</strong></div>
           <div>Ngân hàng thụ hưởng: <strong>MB Bank</strong></div>
           <div class="message" id="copyStatus" role="status"></div>
         </div>
       </section>
 
-      <button class="submit-button" id="submitButton" type="submit">Gửi đơn hàng <span>♡</span></button>
+      <button class="submit-button" id="submitButton" type="submit">Gửi đơn hàng</button>
       <p class="form-footnote">Thông tin đơn hàng chỉ được hiển thị trong khu vực quản trị của shop.</p>
       <div id="formMessage" class="message" role="status" aria-live="polite"></div>
     </form>
-    <footer>Made with care <span>♥</span></footer>
   </main>
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
