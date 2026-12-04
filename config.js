@@ -2,5 +2,5 @@
 // KHÔNG đặt service_role key vào website hoặc GitHub.
 window.APP_CONFIG = {
   SUPABASE_URL: "https://YOUR-PROJECT.supabase.co",
-  SUPABASE_ANON_KEY: "YOUR_SUPABASE_ANON_PUBLIC_KEY"
+  SUPABASE_ANON_KEY: "sb_publishable_vxwBWQvD1V-bZTOW9pF9WA_ETUzBgTB"
 };
