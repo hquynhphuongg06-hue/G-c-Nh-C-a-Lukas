@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102b4b">
   <title>Quản lý đơn hàng | Pink Order</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
 </head>
@@ -42,7 +42,20 @@
 
 
       <section class="panel orders-panel">
-        <div class="orders-heading"><div><h2>Danh sách đơn hàng</h2><p class="muted">Đơn được tự động sắp xếp theo ngày hoàn gần nhất.</p></div><input id="searchOrders" class="search-input" placeholder="Tìm tên Facebook..."></div>
+        <div class="orders-heading">
+          <h2>Danh sách đơn hàng</h2>
+          <div class="order-filters">
+            <input id="searchOrders" class="search-input" aria-label="Tìm tên Facebook" placeholder="Tìm tên Facebook...">
+            <label for="sortOrders">Sắp xếp
+              <select id="sortOrders" class="search-input">
+                <option value="due-asc">Ngày hoàn gần nhất</option>
+                <option value="due-desc">Ngày hoàn xa nhất</option>
+                <option value="created-desc">Ngày đặt mới nhất</option>
+                <option value="created-asc">Ngày đặt cũ nhất</option>
+              </select>
+            </label>
+          </div>
+        </div>
         <div class="table-wrap">
           <table><thead><tr><th>Khách hàng</th><th>Text chính / phụ</th><th>Ngày hoàn</th><th>Tổng tiền</th><th>Hoàn thành</th><th></th></tr></thead><tbody id="ordersBody"><tr><td colspan="6" class="empty-cell">Đang tải đơn hàng...</td></tr></tbody></table>
         </div>
@@ -55,6 +68,6 @@
     <div class="dialog-head"><h2>Chi tiết đơn hàng</h2><button id="closeDialog" class="close-button" aria-label="Đóng">×</button></div>
     <div id="detailContent"></div>
   </dialog>
-  <script src="admin.js?v=3"></script>
+  <script src="admin.js?v=4"></script>
 </body>
 </html>

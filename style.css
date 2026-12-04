@@ -109,3 +109,45 @@
   outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
+
+[hidden] { display: none !important; }
+.order-item + .order-item:not([hidden]) {
+  border-top: 2px solid var(--line);
+  margin-top: 20px;
+  padding-top: 24px;
+}
+.couple-actions { display: flex; gap: 8px; }
+.couple-actions button { min-height: 40px; font-size: 13px; }
+.payment-section { margin-top: 26px; }
+.order-history summary { cursor: pointer; font-weight: 700; }
+.order-history .muted { margin: 10px 0; }
+#historyEntries { font-size: 13px; }
+#historyEntries > details {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#historyEntries dl {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 12px 0 0;
+}
+#historyEntries dt { color: var(--muted); }
+#historyEntries dd { margin: 0; }
+.order-actions { display: flex; gap: 6px; white-space: nowrap; }
+.delete-order { color: #a42d44; }
+.order-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.order-filters label, .history-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.history-sort { margin-bottom: 12px; }
+.history-sort select, .order-filters select { width: auto; }

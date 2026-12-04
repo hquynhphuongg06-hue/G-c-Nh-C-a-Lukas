@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102b4b">
   <title>Pink Order | Đặt hàng</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
 </head>
@@ -18,6 +18,7 @@
     </header>
 
     <form id="orderForm" class="panel">
+      <div id="firstOrder" class="order-item">
       <section class="form-section">
         <div class="section-heading"><div><h2>Thông tin đơn hàng</h2><p>Nhập chính xác tên Facebook để shop dễ liên hệ.</p></div></div>
         <label class="field"><span>Tên khách hàng <b>*</b></span><input id="customerName" maxlength="80" required placeholder="Tên Facebook của bạn"></label>
@@ -78,6 +79,16 @@
         <p class="price-disclaimer">Đây là giá tạm tính theo quy tắc của shop. Shop sẽ xác nhận đơn sau khi nhận được thông tin.</p>
       </section>
 
+      </div>
+      <div id="secondOrder" class="order-item" hidden></div>
+      <div class="couple-actions">
+        <button class="secondary-button" id="addOrder" type="button" aria-controls="secondOrder">+ Thêm đơn couple</button>
+        <button class="secondary-button" id="removeOrder" type="button" hidden>Bỏ đơn thứ hai</button>
+      </div>
+      <div class="grand-total" id="coupleTotal" hidden>
+        <span>Tổng tiền hai đơn</span><strong id="combinedPrice" aria-live="polite">—</strong>
+      </div>
+
       <section class="form-section payment-section">
         <div class="section-heading"><div><h2>Thanh toán</h2><p>Chuyển khoản theo thông tin bên dưới.</p></div></div>
         <div class="bank-details">
@@ -90,10 +101,23 @@
       </section>
 
       <button class="submit-button" id="submitButton" type="submit">Gửi đơn hàng</button>
-      <p class="form-footnote">Thông tin đơn hàng chỉ được hiển thị trong khu vực quản trị của shop.</p>
+      <p class="form-footnote">Bạn có thể xem lại các đơn đã gửi thành công ở phần lịch sử trên trình duyệt này.</p>
       <div id="formMessage" class="message" role="status" aria-live="polite"></div>
     </form>
+    <details class="panel order-history" id="orderHistory">
+      <summary>Lịch sử đơn hàng</summary>
+      <p class="muted">Lịch sử lưu trên trình duyệt này sau khi gửi đơn thành công.</p>
+      <label class="history-sort" for="sortHistory">Sắp xếp
+        <select id="sortHistory" class="search-input">
+          <option value="created-desc">Ngày đặt mới nhất</option>
+          <option value="created-asc">Ngày đặt cũ nhất</option>
+          <option value="due-asc">Ngày hoàn gần nhất</option>
+          <option value="due-desc">Ngày hoàn xa nhất</option>
+        </select>
+      </label>
+      <div id="historyEntries"></div>
+    </details>
   </main>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

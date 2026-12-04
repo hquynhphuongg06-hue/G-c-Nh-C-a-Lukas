@@ -16,7 +16,7 @@
     const {data} = await sb.auth.getSession();
     if (data.session) showDashboard(); else { $("loginPanel").hidden=false; $("dashboard").hidden=true; }
   }
-  function showDashboard() { $("loginPanel").hidden=true; $("dashboard").hidden=false; loadOrders(); }
+  function showDashboard() { message("ordersMessage", ""); $("loginPanel").hidden=true; $("dashboard").hidden=false; loadOrders(); }
   $("loginForm").addEventListener("submit",async e=>{
     e.preventDefault();
     if (!sb) return;
@@ -28,12 +28,23 @@
   $("logout").addEventListener("click",async()=>{await sb.auth.signOut(); $("dashboard").hidden=true; $("loginPanel").hidden=false;});
   async function loadOrders() {
     const {data,error}=await sb.from("orders").select("*").order("due_date",{ascending:true}).order("created_at",{ascending:true});
-    if(error){message("ordersMessage","Không tải được đơn hàng: "+error.message,"error");return;}
+    if (error) {
+      renderOrders();
+      message("ordersMessage", "Không tải được đơn hàng: " + error.message, "error");
+      return;
+    }
     orders=data||[]; renderOrders();
   }
+  function compareOrders(a, b) {
+    const [field, direction] = $("sortOrders").value.split("-");
+    const placed = Date.parse(a.created_at) - Date.parse(b.created_at);
+    const difference = field === "due" ? a.due_date.localeCompare(b.due_date) : placed;
+    return difference * (direction === "desc" ? -1 : 1) || placed;
+  }
+
   function renderOrders() {
     const q=$("searchOrders").value.trim().toLocaleLowerCase("vi");
-    const list=orders.filter(o=>o.customer_name.toLocaleLowerCase("vi").includes(q));
+    const list=orders.filter(o=>o.customer_name.toLocaleLowerCase("vi").includes(q)).sort(compareOrders);
     $("ordersBody").innerHTML=list.length ? list.map(o=>`
       <tr>
         <td><strong>${escapeHtml(o.customer_name)}</strong><small>${new Date(o.created_at).toLocaleString("vi-VN")}</small></td>
@@ -41,7 +52,7 @@
         <td>${fmtDate(o.due_date)}</td>
         <td><strong>${money(o.total_price)}</strong></td>
         <td><label class="check-wrap"><input type="checkbox" data-complete="${o.id}" ${o.completed?"checked":""}><span>${o.completed?"Đã xong":"Chưa xong"}</span></label></td>
-        <td><button class="detail-button" data-detail="${o.id}">Chi tiết</button></td>
+        <td><div class="order-actions"><button class="detail-button" data-detail="${o.id}">Chi tiết</button><button class="detail-button delete-order" data-delete="${o.id}">Xóa đơn</button></div></td>
       </tr>`).join("") : `<tr><td colspan="6" class="empty-cell">Chưa có đơn hàng phù hợp.</td></tr>`;
     $("statOrders").textContent=orders.length;
     $("statExpected").textContent=money(orders.reduce((s,o)=>s+Number(o.total_price||0),0));
@@ -49,11 +60,35 @@
     $("statPending").textContent=orders.filter(o=>!o.completed).length;
   }
   $("searchOrders").addEventListener("input",renderOrders);
+  $("sortOrders").addEventListener("change",renderOrders);
   $("ordersBody").addEventListener("change",async e=>{
     const id=e.target.dataset.complete;if(!id)return;
     const {error}=await sb.from("orders").update({completed:e.target.checked}).eq("id",id);
     if(error){message("ordersMessage","Không cập nhật được trạng thái: "+error.message,"error");e.target.checked=!e.target.checked;}
     else {message("ordersMessage","Đã cập nhật trạng thái đơn hàng.","success");await loadOrders();}
+  });
+  $("ordersBody").addEventListener("click", async event => {
+    const button = event.target.closest("[data-delete]");
+    if (!button || button.disabled) return;
+    const order = orders.find(item => item.id === button.dataset.delete);
+    if (!order || !window.confirm(`Xóa đơn của ${order.customer_name}? Thao tác này không thể hoàn tác.`)) return;
+    button.disabled = true;
+    try {
+      const {data, error} = await sb.from("orders").delete().eq("id", order.id).select("id").maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        await loadOrders();
+        message("ordersMessage", "Đơn đã được xóa trước đó hoặc tài khoản thiếu quyền xóa.", "error");
+        return;
+      }
+      orders = orders.filter(item => item.id !== order.id);
+      renderOrders();
+      message("ordersMessage", "Đã xóa đơn hàng.", "success");
+    } catch (error) {
+      message("ordersMessage", "Không xóa được đơn: " + error.message, "error");
+    } finally {
+      button.disabled = false;
+    }
   });
   $("ordersBody").addEventListener("click",e=>{
     const id=e.target.dataset.detail;if(!id)return;

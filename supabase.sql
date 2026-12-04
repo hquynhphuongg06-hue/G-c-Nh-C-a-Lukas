@@ -150,3 +150,39 @@ $$;
 
 revoke all on function public.submit_order(jsonb) from public;
 grant execute on function public.submit_order(jsonb) to anon, authenticated;
+
+-- Các quyền Data API cho trang quản trị. Giữ RLS bật và tắt đăng ký công khai
+-- để chỉ tài khoản do chủ shop tạo mới có quyền quản trị trong dự án này.
+grant select on table public.orders to authenticated;
+grant update (completed) on table public.orders to authenticated;
+grant delete on table public.orders to authenticated;
+
+drop policy if exists "Admin can delete orders" on public.orders;
+create policy "Admin can delete orders" on public.orders
+for delete to authenticated using (true);
+
+-- Hai đơn được lưu trong cùng giao dịch. Nếu một đơn lỗi, cả hai đều được hoàn tác.
+create or replace function public.submit_couple_orders(order_details jsonb)
+returns jsonb
+language plpgsql
+set search_path = ''
+as $$
+declare
+  first_receipt record;
+  second_receipt record;
+begin
+  if jsonb_typeof(order_details) is distinct from 'array' then
+    raise exception 'Cần gửi đúng hai đơn';
+  end if;
+  if jsonb_array_length(order_details) <> 2 then
+    raise exception 'Cần gửi đúng hai đơn';
+  end if;
+
+  select * into strict first_receipt from public.submit_order(order_details->0);
+  select * into strict second_receipt from public.submit_order(order_details->1);
+  return jsonb_build_array(to_jsonb(first_receipt), to_jsonb(second_receipt));
+end;
+$$;
+
+revoke all on function public.submit_couple_orders(jsonb) from public;
+grant execute on function public.submit_couple_orders(jsonb) to anon, authenticated;
