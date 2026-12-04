@@ -316,3 +316,161 @@ tbody tr:hover { background: #162741; }
   .submit-button, .field input, .field select, .field textarea, .search-input { transition: none; }
   .submit-button:hover { transform: none; }
 }
+
+/* Bố cục đặt hàng, thanh toán và quản trị. */
+:root {
+  --bg: #080d18;
+  --panel: #111a2c;
+  --input: #0c1424;
+  --blue: #7bb9ff;
+  --blue-dark: #b9d9ff;
+  --blue-light: #203856;
+  --blue-soft: #151f33;
+  --ink: #f1f5fc;
+  --muted: #abbad1;
+  --line: #36475f;
+  --mint: #81e5d4;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 88% 0%, #123248, transparent 44rem),
+    radial-gradient(ellipse at 7% 12%, #202849, transparent 40rem),
+    var(--bg);
+}
+
+.page-shell { width: min(980px, calc(100% - 36px)); padding-top: clamp(24px, 6vw, 64px); }
+.admin-shell { width: min(1270px, calc(100% - 36px)); }
+
+.hero {
+  display: grid;
+  align-content: center;
+  min-height: clamp(210px, 26vw, 285px);
+  padding: clamp(24px, 6vw, 60px);
+  border-color: #405673;
+  background: linear-gradient(120deg, #121b32 15%, #182b49 62%, #173d50);
+}
+.hero::before {
+  background:
+    repeating-radial-gradient(ellipse at center, transparent 0 24px, #b3eaff26 25px 26px, transparent 27px 39px);
+  inset: -55% -28% -70% 49%;
+  transform: rotate(-25deg);
+  mask-image: linear-gradient(90deg, transparent, black 32%);
+}
+.hero::after {
+  inset: auto auto 0 0;
+  width: 48%;
+  background: linear-gradient(90deg, var(--mint), #76aaff, transparent);
+}
+.hero h1 { font-size: clamp(30px, 6vw, 59px); line-height: 1.12; }
+.hero .subtitle { max-width: 43ch; font-size: clamp(13px, 2.4vw, 15px); }
+.payment-notice {
+  justify-self: start;
+  padding: 7px 11px;
+  border: 1px solid #58b7ac70;
+  border-radius: 8px;
+  background: #13373b;
+  color: #b8f8ed;
+  font-size: 12px;
+}
+
+.panel { border-radius: 22px; }
+#orderForm {
+  background: #0d1525;
+  padding: clamp(14px, 3.8vw, 32px);
+}
+#orderItems {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+#orderItems > .order-item {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(14px, 3vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+}
+#orderItems > .pair-start, #orderItems > .pair-end {
+  border-top-color: #638db6;
+  background: linear-gradient(160deg, #16283f, var(--panel) 39%);
+}
+.order-item-heading {
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+}
+.order-item-title { color: var(--ink); letter-spacing: -0.025em; }
+#orderItems .form-section {
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-color: #2a394f;
+}
+#orderItems .form-section:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.section-heading { margin-bottom: 12px; }
+.section-heading p, .muted { font-size: 12px; }
+.mix-choice, .bank-account input, .bank-account button { min-height: 44px; }
+.mix-choice:has(input:checked) { border-color: #80c6ff; }
+.check-wrap input { accent-color: #81c4ff; }
+.order-mode .check-wrap { display: inline-flex; min-height: 40px; }
+.couple-actions { margin-bottom: 18px; }
+
+.grand-total {
+  padding: clamp(14px, 3vw, 22px);
+  background: linear-gradient(105deg, #16253c, #172c44);
+}
+#combinedTotal {
+  background: linear-gradient(100deg, #172f47, #113f46);
+  border-color: #52988f;
+}
+#combinedTotal strong { color: var(--mint); }
+
+.payment-section {
+  padding: clamp(14px, 3vw, 24px);
+  margin: 18px 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(145deg, #172841, #131e32 70%);
+}
+#orderForm .payment-section:last-of-type { border: 1px solid var(--line); margin-bottom: 16px; }
+.bank-details { background: #0d192a; }
+.bank-account input { flex: 1 1 190px; max-width: 260px; }
+.bank-account .secondary-button { border-color: #53799f; }
+.submit-button {
+  min-height: 50px;
+  background: linear-gradient(100deg, #81c7ff, #a3b5ff);
+  color: #081426;
+  box-shadow: 0 9px 24px #596bda35;
+}
+.order-history {
+  border-top-color: #6a8caf;
+  background: #101a2c;
+}
+.admin-top {
+  padding: clamp(16px, 3.5vw, 34px);
+  border: 1px solid #405673;
+  border-radius: 20px;
+  background: linear-gradient(110deg, #16233a, #18374a);
+}
+.orders-panel th { color: #d0e0f6; }
+.orders-panel tbody tr:nth-child(even) { background: #131e31; }
+.orders-panel tbody tr:hover { background: #1a2b44; }
+
+@media (min-width: 800px) {
+  #orderItems { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #orderItems > .order-item { grid-column: 1 / -1; }
+  #orderItems > .pair-start { grid-column: 1; }
+  #orderItems > .pair-end { grid-column: 2; }
+}
+@media (max-width: 420px) {
+  .page-shell, .admin-shell { width: calc(100% - 24px); }
+  .hero { min-height: 0; }
+  .hero::before { opacity: 0.5; }
+  #orderItems .mix-options { grid-template-columns: repeat(auto-fit, minmax(min(102px, 100%), 1fr)); }
+  .bank-account .secondary-button { flex: 1 1 auto; }
+  .order-filters label, .history-sort { flex-wrap: wrap; }
+}
