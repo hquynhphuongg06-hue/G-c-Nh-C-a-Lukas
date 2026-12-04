@@ -9,7 +9,8 @@ Website responsive cho điện thoại và laptop, gồm trang khách đặt hà
 - Tỉa: +5.000đ.
 - Tự tính phụ phí theo ngày hoàn.
 - Shop đăng nhập, xem đơn, tìm kiếm, xem chi tiết, tick hoàn thành, xuất CSV.
-- Shop tải ảnh QR lên từ trang quản trị.
+- Trang đặt hàng hiển thị thông tin chuyển khoản và có nút sao chép số tài khoản.
+- Mix màu dùng cùng danh sách với màu mực. Phí là 3.000đ mỗi màu được chọn, hoặc 0đ nếu không mix.
 - Giá được tính lại ở database khi khách gửi đơn.
 
 ## Quy tắc phụ phí được cài đặt
@@ -44,11 +45,9 @@ Website responsive cho điện thoại và laptop, gồm trang khách đặt hà
 4. Chọn **Deploy from a branch** → Branch `main` → Folder `/ (root)` → Save.
 5. Chờ GitHub Pages triển khai và mở đường dẫn website. Trang quản trị là đường dẫn đó cộng `/admin.html`.
 
-### Bước 4 — Đăng ảnh QR
-1. Mở trang `/admin.html`.
-2. Đăng nhập bằng tài khoản Supabase admin.
-3. Trong mục **Ảnh QR ngân hàng**, chọn ảnh QR cá nhân.
-4. Ảnh sẽ tự hiển thị ở trang đặt hàng.
+## Cập nhật website đã triển khai
+
+Chạy lại toàn bộ `supabase.sql` trong Supabase SQL Editor trước khi cập nhật mã nguồn trên GitHub Pages. Script cập nhật cách tính phí cho đơn mới và giữ nguyên dữ liệu đơn cũ. Giữ cấu hình Project URL và anon/public key đang dùng trong `config.js`.
 
 ## Chạy thử trên máy
 Vì website gọi Supabase và dùng JavaScript module CDN, hãy chạy bằng local server thay vì mở file trực tiếp. Có thể dùng VS Code extension Live Server hoặc:

@@ -23,13 +23,6 @@ create table if not exists public.orders (
   total_price integer not null default 0
 );
 
-create table if not exists public.shop_settings (
-  id integer primary key check (id = 1),
-  qr_url text,
-  updated_at timestamptz not null default now()
-);
-insert into public.shop_settings (id) values (1) on conflict (id) do nothing;
-
 -- Giá được tính lại ở database, không tin giá do trình duyệt gửi lên.
 create or replace function public.calculate_order_price()
 returns trigger
@@ -39,6 +32,11 @@ declare
   words integer;
   base_price integer;
   trim_fee integer;
+  mix_fee integer := 0;
+  mix_colors text[];
+  allowed_mix_colors constant text[] := array[
+    'Đen','Đỏ','Vàng','Tím','Xanh lá','Xanh biển','Xám','Hồng','Bạc kim','Cam','Trắng','Nâu'
+  ];
   rush_fee integer := 0;
   days_left integer;
   hours_left numeric;
@@ -54,6 +52,15 @@ begin
   elsif words = 3 then base_price := 30000;
   elsif words > 3 then base_price := 30000 + (words - 3) * 4000;
   else base_price := 0;
+  end if;
+
+  if new.mix_color not in ('Không mix màu', 'gradient') then
+    mix_colors := string_to_array(new.mix_color, ', ');
+    if cardinality(mix_colors) = 0 or not (mix_colors <@ allowed_mix_colors) then
+      raise exception 'Màu mix không hợp lệ';
+    end if;
+    select count(distinct color)::integer * 3000 into mix_fee
+    from unnest(mix_colors) as mix(color);
   end if;
 
   trim_fee := case when new.trim then 5000 else 0 end;
@@ -83,7 +90,7 @@ begin
   new.main_price := base_price;
   new.trim_price := trim_fee;
   new.rush_price := rush_fee;
-  new.total_price := base_price + trim_fee + rush_fee;
+  new.total_price := base_price + mix_fee + trim_fee + rush_fee;
   return new;
 end;
 $$;
@@ -94,7 +101,6 @@ before insert on public.orders
 for each row execute function public.calculate_order_price();
 
 alter table public.orders enable row level security;
-alter table public.shop_settings enable row level security;
 
 -- Khách chỉ được gửi đơn; không có quyền đọc danh sách đơn.
 drop policy if exists "Public can submit orders" on public.orders;
@@ -111,31 +117,36 @@ drop policy if exists "Admin can update orders" on public.orders;
 create policy "Admin can update orders" on public.orders
 for update to authenticated using (true) with check (true);
 
--- QR có thể được đọc công khai; chỉ admin đã đăng nhập được cập nhật.
-drop policy if exists "Public can read shop settings" on public.shop_settings;
-create policy "Public can read shop settings" on public.shop_settings
-for select to anon, authenticated using (true);
-drop policy if exists "Admin can update shop settings" on public.shop_settings;
-create policy "Admin can update shop settings" on public.shop_settings
-for update to authenticated using (true) with check (true);
-drop policy if exists "Admin can insert shop settings" on public.shop_settings;
-create policy "Admin can insert shop settings" on public.shop_settings
-for insert to authenticated with check (true);
+-- Trả mã và giá của đơn vừa gửi, trong khi khách không có quyền đọc bảng orders.
+create or replace function public.submit_order(order_details jsonb)
+returns table (id uuid, total_price integer)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if coalesce(btrim(order_details->>'customer_name'), '') = ''
+     or coalesce(btrim(order_details->>'main_text'), '') = '' then
+    raise exception 'Vui lòng điền tên khách hàng và text chính';
+  end if;
 
--- Tạo bucket ảnh QR. Ảnh được công khai để khách xem, upload chỉ dành cho admin.
-insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
-values ('shop-assets','shop-assets',true,5242880,array['image/png','image/jpeg','image/webp'])
-on conflict (id) do update set public=true, file_size_limit=5242880;
+  return query
+  insert into public.orders as submitted (
+    customer_name, main_text, sub_text, ink_color, mix_color, trim, paper_color, due_date, notes
+  ) values (
+    btrim(order_details->>'customer_name'),
+    btrim(order_details->>'main_text'),
+    coalesce(order_details->>'sub_text', ''),
+    order_details->>'ink_color',
+    coalesce(order_details->>'mix_color', 'Không mix màu'),
+    coalesce((order_details->>'trim')::boolean, false),
+    order_details->>'paper_color',
+    (order_details->>'due_date')::date,
+    coalesce(order_details->>'notes', '')
+  )
+  returning submitted.id, submitted.total_price;
+end;
+$$;
 
-drop policy if exists "Public can view shop assets" on storage.objects;
-create policy "Public can view shop assets" on storage.objects
-for select to anon, authenticated using (bucket_id = 'shop-assets');
-drop policy if exists "Admin can upload shop assets" on storage.objects;
-create policy "Admin can upload shop assets" on storage.objects
-for insert to authenticated with check (bucket_id = 'shop-assets');
-drop policy if exists "Admin can update shop assets" on storage.objects;
-create policy "Admin can update shop assets" on storage.objects
-for update to authenticated using (bucket_id = 'shop-assets') with check (bucket_id = 'shop-assets');
-drop policy if exists "Admin can delete shop assets" on storage.objects;
-create policy "Admin can delete shop assets" on storage.objects
-for delete to authenticated using (bucket_id = 'shop-assets');
+revoke all on function public.submit_order(jsonb) from public;
+grant execute on function public.submit_order(jsonb) to anon, authenticated;

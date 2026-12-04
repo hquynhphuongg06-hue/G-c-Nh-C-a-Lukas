@@ -13,6 +13,18 @@
   const localDate = d => new Intl.DateTimeFormat("vi-VN",{day:"2-digit",month:"2-digit",year:"numeric"}).format(d);
   const fill = (id, list) => { $(id).innerHTML = list.map(x => `<option value="${x}">${x}</option>`).join(""); };
   fill("inkColor", colors); fill("paperColor", paper);
+  $("mixOptions").innerHTML = colors.map(color =>
+    `<label class="check-wrap"><input type="checkbox" name="mixColor" value="${color}"> ${color}</label>`
+  ).join("");
+  const mixInputs = [...$("mixOptions").querySelectorAll("input")];
+  const selectedMix = () => mixInputs.filter(input => input.checked).map(input => input.value);
+  $("mixColors").addEventListener("change", event => {
+    if (event.target === $("noMix") && $("noMix").checked) {
+      mixInputs.forEach(input => { input.checked = false; });
+    }
+    $("noMix").checked = selectedMix().length === 0;
+    calculate();
+  });
   $("orderDate").value = localDate(new Date());
   $("dueDate").min = todayISO();
 
@@ -46,29 +58,38 @@
   function calculate() {
     const words = countWords($("mainText").value);
     const base = mainTextPrice(words);
+    const mix = selectedMix().length * 3000;
     const trim = $("trim").value === "yes" ? 5000 : 0;
     const rush = rushFee($("dueDate").value);
     $("wordCount").textContent = words;
     $("mainPrice").textContent = money(base);
+    $("mixPrice").textContent = money(mix);
     $("trimPrice").textContent = money(trim);
     $("rushPrice").textContent = rush && rush.fee !== null ? money(rush.fee) : "—";
-    $("totalPrice").textContent = rush && rush.fee !== null ? money(base+trim+rush.fee) : "Chọn ngày hoàn";
+    $("totalPrice").textContent = rush && rush.fee !== null ? money(base+mix+trim+rush.fee) : "Chọn ngày hoàn";
     $("timeNote").textContent = !rush ? "Chọn ngày hoàn để xem thời gian còn lại và phụ phí." :
       rush.fee === null ? rush.label : `${rush.label} · Phụ phí ${money(rush.fee)}.`;
-    return {words,base,trim,rush,total:base+trim+(rush?.fee ?? 0)};
+    return {rush};
   }
   ["mainText","trim","dueDate"].forEach(id => $(id).addEventListener("input",calculate));
   $("dueDate").addEventListener("change",calculate);
   calculate();
 
-  async function loadQr() {
-    if (!supabase) return;
-    const {data,error} = await supabase.from("shop_settings").select("qr_url").eq("id",1).maybeSingle();
-    if (!error && data?.qr_url) {
-      $("qrImage").src = data.qr_url; $("qrImage").hidden = false; $("qrEmpty").hidden = true;
+  $("copyAccount").addEventListener("click", async () => {
+    const account = $("accountNumber");
+    const status = $("copyStatus");
+    try {
+      await navigator.clipboard.writeText(account.textContent);
+      status.textContent = "Đã sao chép số tài khoản.";
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(account);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = "Đã bôi đen số tài khoản. Hãy sao chép phần được chọn.";
     }
-  }
-  loadQr();
+  });
 
   $("orderForm").addEventListener("submit", async e => {
     e.preventDefault();
@@ -88,7 +109,7 @@
       main_text: $("mainText").value.trim(),
       sub_text: $("subText").value.trim(),
       ink_color: $("inkColor").value,
-      mix_color: $("mixColor").value || "Không mix màu",
+      mix_color: selectedMix().join(", ") || "Không mix màu",
       trim: $("trim").value === "yes",
       paper_color: $("paperColor").value,
       due_date: $("dueDate").value,
@@ -98,7 +119,7 @@
       msg.className = "message error"; msg.textContent = "Vui lòng điền tên khách hàng và text chính."; return;
     }
     btn.disabled = true; btn.textContent = "Đang gửi đơn...";
-    const {data,error} = await supabase.from("orders").insert(payload).select("id, total_price").single();
+    const {data,error} = await supabase.rpc("submit_order", { order_details: payload }).single();
     btn.disabled = false; btn.innerHTML = 'Gửi đơn hàng <span>♡</span>';
     if (error) {
       msg.className = "message error";

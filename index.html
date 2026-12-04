@@ -16,6 +16,7 @@
       <p class="eyebrow">HANDMADE ORDER FORM</p>
       <h1>Đặt hàng của bạn</h1>
       <p class="subtitle">Điền thông tin bên dưới để gửi yêu cầu đặt hàng nhé!</p>
+      <p class="payment-notice"><strong>Lưu ý: Thanh toán trước.</strong></p>
     </header>
 
     <form id="orderForm" class="panel">
@@ -29,7 +30,12 @@
       <section class="form-section">
         <div class="section-heading"><span class="section-number">02</span><div><h2>Màu sắc & kiểu hoàn thiện</h2><p>Chọn màu theo mong muốn của bạn.</p></div></div>
         <label class="field"><span>Màu mực <b>*</b></span><select id="inkColor" required></select></label>
-        <label class="field"><span>Mix màu <small>Không bắt buộc</small></span><select id="mixColor"><option value="">Không mix màu</option><option value="gradient">Chuyển màu đậm nhạt (cùng màu)</option></select></label>
+        <fieldset class="mix-field" id="mixColors">
+          <legend>Mix màu</legend>
+          <p class="muted">Chọn một hoặc nhiều màu (+3.000đ mỗi màu).</p>
+          <label class="check-wrap no-mix"><input id="noMix" type="checkbox" checked> Không mix màu</label>
+          <div class="mix-options" id="mixOptions"></div>
+        </fieldset>
         <label class="field"><span>Tỉa <b>*</b></span><select id="trim" required><option value="no">Không</option><option value="yes">Có (+5.000đ)</option></select></label>
         <label class="field"><span>Màu giấy <b>*</b></span><select id="paperColor" required></select></label>
       </section>
@@ -53,6 +59,7 @@
         <div class="price-lines">
           <div><span>Text chính (<strong id="wordCount">0</strong> chữ)</span><strong id="mainPrice">0đ</strong></div>
           <div><span>Text phụ</span><strong>Miễn phí</strong></div>
+          <div><span>Phụ phí mix màu</span><strong id="mixPrice">0đ</strong></div>
           <div><span>Phụ phí tỉa</span><strong id="trimPrice">0đ</strong></div>
           <div><span>Phụ phí ngày hoàn</span><strong id="rushPrice">—</strong></div>
         </div>
@@ -61,12 +68,13 @@
       </section>
 
       <section class="form-section payment-section">
-        <div class="section-heading"><span class="section-number">06</span><div><h2>Thanh toán</h2><p>Quét hoặc lưu ảnh QR để chuyển khoản qua ứng dụng ngân hàng.</p></div></div>
-        <div id="qrWrap" class="qr-wrap">
-          <div id="qrEmpty" class="qr-empty">Shop chưa cập nhật ảnh QR ngân hàng.</div>
-          <img id="qrImage" alt="Mã QR thanh toán" hidden>
+        <div class="section-heading"><span class="section-number">06</span><div><h2>Thanh toán</h2><p>Chuyển khoản theo thông tin bên dưới.</p></div></div>
+        <div class="bank-details">
+          <div class="bank-account"><span>Số tài khoản: <strong id="accountNumber">27129705032006</strong></span><button class="secondary-button" id="copyAccount" type="button">Sao chép số tài khoản</button></div>
+          <div>Chủ tài khoản: <strong>Hoang Quynh Phuong</strong></div>
+          <div>Ngân hàng thụ hưởng: <strong>MB Bank</strong></div>
+          <div class="message" id="copyStatus" role="status"></div>
         </div>
-        <p class="qr-caption">Vui lòng kiểm tra số tiền và thông tin người nhận trước khi chuyển khoản.</p>
       </section>
 
       <button class="submit-button" id="submitButton" type="submit">Gửi đơn hàng <span>♡</span></button>

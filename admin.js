@@ -16,7 +16,7 @@
     const {data} = await sb.auth.getSession();
     if (data.session) showDashboard(); else { $("loginPanel").hidden=false; $("dashboard").hidden=true; }
   }
-  function showDashboard() { $("loginPanel").hidden=true; $("dashboard").hidden=false; loadAll(); }
+  function showDashboard() { $("loginPanel").hidden=true; $("dashboard").hidden=false; loadOrders(); }
   $("loginForm").addEventListener("submit",async e=>{
     e.preventDefault();
     if (!sb) return;
@@ -26,9 +26,6 @@
     else showDashboard();
   });
   $("logout").addEventListener("click",async()=>{await sb.auth.signOut(); $("dashboard").hidden=true; $("loginPanel").hidden=false;});
-  async function loadAll() {
-    await Promise.all([loadOrders(),loadQr()]);
-  }
   async function loadOrders() {
     const {data,error}=await sb.from("orders").select("*").order("due_date",{ascending:true}).order("created_at",{ascending:true});
     if(error){message("ordersMessage","Không tải được đơn hàng: "+error.message,"error");return;}
@@ -72,25 +69,6 @@
     $("detailDialog").showModal();
   });
   $("closeDialog").addEventListener("click",()=>$("detailDialog").close());
-
-  async function loadQr() {
-    const {data}=await sb.from("shop_settings").select("qr_url").eq("id",1).maybeSingle();
-    if(data?.qr_url){$("adminQrPreview").src=data.qr_url;$("adminQrPreview").hidden=false;}
-  }
-  $("qrUpload").addEventListener("change",async e=>{
-    const file=e.target.files[0];if(!file)return;
-    if(!file.type.startsWith("image/")){message("qrUploadStatus","Vui lòng chọn tệp hình ảnh.","error");return;}
-    if(file.size>5*1024*1024){message("qrUploadStatus","Ảnh tối đa 5 MB.","error");return;}
-    message("qrUploadStatus","Đang tải ảnh lên...");
-    const path=`qr/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
-    const {error:upErr}=await sb.storage.from("shop-assets").upload(path,file,{upsert:true,contentType:file.type});
-    if(upErr){message("qrUploadStatus","Tải ảnh thất bại: "+upErr.message,"error");return;}
-    const {data:urlData}=sb.storage.from("shop-assets").getPublicUrl(path);
-    const {error:saveErr}=await sb.from("shop_settings").upsert({id:1,qr_url:urlData.publicUrl,updated_at:new Date().toISOString()});
-    if(saveErr){message("qrUploadStatus","Ảnh đã tải lên nhưng chưa lưu được cài đặt: "+saveErr.message,"error");return;}
-    $("adminQrPreview").src=urlData.publicUrl;$("adminQrPreview").hidden=false;
-    message("qrUploadStatus","Đã cập nhật ảnh QR. Khách sẽ thấy ảnh mới.","success");
-  });
 
   function csvCell(v){return '"'+String(v??"").replace(/"/g,'""')+'"';}
   $("exportCsv").addEventListener("click",()=>{
