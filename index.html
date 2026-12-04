@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102b4b">
   <title>Pink Order | Đặt hàng</title>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
 </head>
@@ -20,7 +20,7 @@
     <form id="orderForm" class="panel">
       <section class="form-section order-mode">
         <label class="check-wrap"><input id="coupleMode" type="checkbox"> <strong>Đặt couple</strong></label>
-        <p class="muted" id="coupleHint">Tích ô để nhập hai món trong mỗi cặp.</p>
+        <p class="muted" id="coupleHint">Tích ô để nhập hai món đầu tiên theo cặp.</p>
         <label class="field"><span>Tên khách hàng <b>*</b></span><input id="customerName" maxlength="80" required placeholder="Tên Facebook của bạn"></label>
       </section>
 
@@ -70,11 +70,6 @@
         <div class="time-note" id="timeNote">Chọn ngày hoàn để xem thời gian còn lại và phụ phí.</div>
       </section>
 
-      <section class="form-section">
-        <div class="section-heading"><div><h2>Lưu ý thêm</h2><p>Ghi chú riêng nếu bạn có yêu cầu khác.</p></div></div>
-        <label class="field"><span>Nội dung lưu ý</span><textarea id="notes" rows="3" maxlength="1000" placeholder="Bạn có thể ghi chú tại đây..."></textarea></label>
-      </section>
-
       <section class="form-section total-section">
         <div class="section-heading"><div><h2>Tạm tính đơn hàng</h2><p>Giá được cập nhật tự động theo lựa chọn của bạn.</p></div></div>
         <div class="price-lines">
@@ -91,11 +86,15 @@
       </div>
       </div>
       <div class="couple-actions">
-        <button class="secondary-button" id="addOrder" type="button" aria-controls="orderItems">+ Thêm đơn hàng</button>
+        <button class="secondary-button" id="addOrder" type="button" aria-controls="orderItems">+ Thêm đơn</button>
       </div>
       <div class="grand-total" id="combinedTotal" hidden>
         <span>Tổng tiền tất cả đơn</span><strong id="combinedPrice" aria-live="polite">—</strong>
       </div>
+
+      <section class="form-section">
+        <label class="field"><span>Yêu cầu cho tất cả đơn</span><textarea id="notes" rows="3" maxlength="1000" placeholder="Ghi yêu cầu chung cho lượt đặt này"></textarea></label>
+      </section>
 
       <section class="form-section payment-section">
         <div class="section-heading"><div><h2>Thanh toán</h2><p>Chuyển khoản theo thông tin bên dưới.</p></div></div>
@@ -126,6 +125,6 @@
       <div id="historyEntries"></div>
     </details>
   </main>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

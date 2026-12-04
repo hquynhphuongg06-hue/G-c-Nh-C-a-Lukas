@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102b4b">
   <title>Quản lý đơn hàng | Pink Order</title>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
 </head>
@@ -67,16 +67,30 @@
   <dialog id="detailDialog" class="detail-dialog">
     <div class="dialog-head"><h2>Chi tiết đơn hàng</h2><button id="closeDialog" class="close-button" aria-label="Đóng">×</button></div>
     <div id="detailContent"></div>
-    <form id="editOrderDates" class="date-edit">
-      <h3>Chỉnh ngày đơn hàng</h3>
+    <form id="editOrder" class="date-edit">
+      <h3>Chỉnh sửa đơn hàng</h3>
+      <label class="field"><span>Tên khách hàng</span><input id="editCustomerName" maxlength="80" required></label>
+      <label class="field"><span>Text chính</span><input id="editMainText" maxlength="160" required></label>
+      <label class="field"><span>Text phụ</span><input id="editSubText" maxlength="160"></label>
+      <div class="date-grid">
+        <label class="field"><span>Màu mực</span><select id="editInkColor" required></select></label>
+        <label class="field"><span>Màu giấy</span><select id="editPaperColor" required></select></label>
+      </div>
+      <fieldset class="mix-field">
+        <legend>Mix màu</legend>
+        <div class="mix-options" id="editMixColors"></div>
+      </fieldset>
+      <label class="check-wrap edit-order-check"><input id="editTrim" type="checkbox"> Có tỉa</label>
       <div class="date-grid">
         <label class="field"><span>Ngày đặt</span><input id="editCreatedDate" type="date" required></label>
         <label class="field"><span>Ngày hoàn</span><input id="editDueDate" type="date" required></label>
       </div>
-      <button class="secondary-button" id="saveOrderDates" type="submit">Lưu ngày</button>
-      <div id="editDatesMessage" class="message" role="status"></div>
+      <label class="field"><span>Yêu cầu</span><textarea id="editNotes" maxlength="1000" rows="3"></textarea></label>
+      <label class="check-wrap edit-order-check"><input id="editCompleted" type="checkbox"> Đã hoàn thành</label>
+      <button class="secondary-button" id="saveOrder" type="submit">Lưu đơn</button>
+      <div id="editOrderMessage" class="message" role="status"></div>
     </form>
   </dialog>
-  <script src="admin.js?v=5"></script>
+  <script src="admin.js?v=6"></script>
 </body>
 </html>

@@ -64,26 +64,30 @@ begin
   end if;
 
   trim_fee := case when new.trim then 5000 else 0 end;
-  days_left := new.due_date - (now() at time zone 'Asia/Ho_Chi_Minh')::date;
-
-  if days_left < 0 then
-    raise exception 'Ngày hoàn không được ở quá khứ';
-  elsif days_left = 0 then
-    deadline := (new.due_date + 1)::timestamp at time zone 'Asia/Ho_Chi_Minh';
-    hours_left := extract(epoch from (deadline - now())) / 3600.0;
-    if hours_left >= 18 then rush_fee := 20000;
-    elsif hours_left >= 12 then rush_fee := 22000;
-    elsif hours_left >= 6 then rush_fee := 25000;
-    elsif hours_left >= 4 then rush_fee := 27000;
-    else rush_fee := 30000;
+  if tg_op = 'UPDATE' then
+    rush_fee := old.rush_price;
+  else
+    days_left := new.due_date - (now() at time zone 'Asia/Ho_Chi_Minh')::date;
+  
+    if days_left < 0 then
+      raise exception 'Ngày hoàn không được ở quá khứ';
+    elsif days_left = 0 then
+      deadline := (new.due_date + 1)::timestamp at time zone 'Asia/Ho_Chi_Minh';
+      hours_left := extract(epoch from (deadline - now())) / 3600.0;
+      if hours_left >= 18 then rush_fee := 20000;
+      elsif hours_left >= 12 then rush_fee := 22000;
+      elsif hours_left >= 6 then rush_fee := 25000;
+      elsif hours_left >= 4 then rush_fee := 27000;
+      else rush_fee := 30000;
+      end if;
+    elsif days_left = 1 then rush_fee := 15000;
+    elsif days_left = 2 then rush_fee := 10000;
+    elsif days_left = 3 then rush_fee := 8000;
+    elsif days_left = 4 then rush_fee := 5000;
+    elsif days_left = 5 then rush_fee := 3000;
+    elsif days_left = 6 then rush_fee := 2000;
+    else rush_fee := 0;
     end if;
-  elsif days_left = 1 then rush_fee := 15000;
-  elsif days_left = 2 then rush_fee := 10000;
-  elsif days_left = 3 then rush_fee := 8000;
-  elsif days_left = 4 then rush_fee := 5000;
-  elsif days_left = 5 then rush_fee := 3000;
-  elsif days_left = 6 then rush_fee := 2000;
-  else rush_fee := 0;
   end if;
 
   new.main_word_count := words;
@@ -99,6 +103,13 @@ drop trigger if exists trg_calculate_order_price on public.orders;
 create trigger trg_calculate_order_price
 before insert on public.orders
 for each row execute function public.calculate_order_price();
+
+drop trigger if exists trg_recalculate_edited_order on public.orders;
+create trigger trg_recalculate_edited_order
+before update of main_text, mix_color, trim on public.orders
+for each row
+when ((old.main_text, old.mix_color, old.trim) is distinct from (new.main_text, new.mix_color, new.trim))
+execute function public.calculate_order_price();
 
 alter table public.orders enable row level security;
 
@@ -212,8 +223,9 @@ $$;
 revoke all on function public.submit_orders(jsonb) from public;
 grant execute on function public.submit_orders(jsonb) to anon, authenticated;
 
--- Chỉnh ngày trong trang quản trị. Giá đã lưu giữ nguyên khi cập nhật ngày.
-grant update (created_at, due_date) on table public.orders to authenticated;
+-- Chỉ cấp quyền sửa các cột người quản trị có thể thay đổi từ trang admin.
+grant update (customer_name, main_text, sub_text, ink_color, mix_color, trim,
+  paper_color, notes, created_at, due_date, completed) on table public.orders to authenticated;
 
 -- Mã UUID đầy đủ được lưu trên trình duyệt sau khi gửi đơn.
 -- Chỉ trả ngày và trạng thái của đúng đơn khớp mã.
@@ -231,3 +243,25 @@ $$;
 
 revoke all on function public.get_order_status(uuid) from public;
 grant execute on function public.get_order_status(uuid) to anon, authenticated;
+
+
+-- Xem lại đơn bằng UUID đầy đủ được lưu cùng biên nhận trên trình duyệt.
+create or replace function public.get_order_details(receipt_id uuid)
+returns table (
+  customer_name text, main_text text, sub_text text, ink_color text, mix_color text,
+  trim boolean, paper_color text, notes text, created_at timestamptz, due_date date,
+  completed boolean, total_price integer
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select o.customer_name, o.main_text, o.sub_text, o.ink_color, o.mix_color,
+    o.trim, o.paper_color, o.notes, o.created_at, o.due_date, o.completed, o.total_price
+  from public.orders o
+  where o.id = receipt_id;
+$$;
+
+revoke all on function public.get_order_details(uuid) from public;
+grant execute on function public.get_order_details(uuid) to anon, authenticated;

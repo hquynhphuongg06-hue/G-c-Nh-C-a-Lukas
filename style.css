@@ -193,3 +193,5 @@
   border-top: 1px solid var(--line);
 }
 .date-edit h3 { margin: 0 0 12px; font-size: 14px; }
+
+.edit-order-check { margin: 10px 0 14px; font-size: 13px; }

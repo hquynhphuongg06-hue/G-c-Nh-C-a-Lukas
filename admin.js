@@ -96,7 +96,45 @@
       button.disabled = false;
     }
   });
+  const inkColors = ["Đen", "Đỏ", "Vàng", "Tím", "Xanh lá", "Xanh biển", "Xám", "Hồng", "Bạc kim", "Cam", "Trắng", "Nâu"];
+  const paperColors = ["Trắng", "Đen", "Nâu", "Đỏ", "Xanh lá", "Hồng", "Xanh biển"];
+  const editFields = {
+    customer_name: "editCustomerName",
+    main_text: "editMainText",
+    sub_text: "editSubText",
+    ink_color: "editInkColor",
+    paper_color: "editPaperColor",
+    notes: "editNotes"
+  };
+
+  function fillColorSelect(id, colors, current) {
+    const values = colors.includes(current) ? colors : [...colors, current];
+    $(id).replaceChildren(...values.map(color => new Option(color, color)));
+  }
+
+  function renderMixEditor(mixColor) {
+    const selected = mixColor === "Không mix màu" ? [] : mixColor.split(", ");
+    const colors = [...new Set([...inkColors, ...selected])];
+    const choices = colors.map(color => {
+      const label = document.createElement("label");
+      label.className = "mix-choice";
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.value = color;
+      checkbox.checked = selected.includes(color);
+      label.append(checkbox, color === "gradient" ? "Chuyển màu đậm nhạt (đơn cũ)" : color);
+      return label;
+    });
+    $("editMixColors").replaceChildren(...choices);
+  }
+
   function renderDetails(o) {
+    fillColorSelect("editInkColor", inkColors, o.ink_color);
+    fillColorSelect("editPaperColor", paperColors, o.paper_color);
+    Object.entries(editFields).forEach(([key, id]) => { $(id).value = o[key] ?? ""; });
+    renderMixEditor(o.mix_color);
+    $("editTrim").checked = o.trim;
+    $("editCompleted").checked = o.completed;
     $("editCreatedDate").value = placedDate.format(new Date(o.created_at));
     $("editDueDate").value = o.due_date;
     const rows=[
@@ -115,31 +153,49 @@
     if (!order) return;
     detailOrderId = id;
     renderDetails(order);
-    message("editDatesMessage", "");
+    message("editOrderMessage", "");
     $("detailDialog").showModal();
   });
 
-  $("editOrderDates").addEventListener("submit", async event => {
+  $("editOrder").addEventListener("submit", async event => {
     event.preventDefault();
-    const button = $("saveOrderDates");
+    const button = $("saveOrder");
     const order = orders.find(item => item.id === detailOrderId);
     if (!order || button.disabled) return;
+
+    const next = Object.fromEntries(Object.entries(editFields).map(([key, id]) => [key, $(id).value.trim()]));
+    if (!next.customer_name || !next.main_text) {
+      message("editOrderMessage", "Vui lòng nhập tên khách hàng và text chính.", "error");
+      return;
+    }
+    const mixColors = [...$("editMixColors").querySelectorAll("input:checked")].map(input => input.value);
+    if (mixColors.includes("gradient") && mixColors.length > 1) {
+      message("editOrderMessage", "Bỏ chọn chuyển màu đậm nhạt nếu muốn đổi sang các màu mix mới.", "error");
+      return;
+    }
+    const originalMix = order.mix_color === "Không mix màu" ? [] : order.mix_color.split(", ");
+    next.mix_color = originalMix.length === mixColors.length && originalMix.every(color => mixColors.includes(color))
+      ? order.mix_color
+      : mixColors.join(", ") || "Không mix màu";
+    next.trim = $("editTrim").checked;
+    next.completed = $("editCompleted").checked;
 
     const placed = $("editCreatedDate").value;
     const due = $("editDueDate").value;
     if (!placed || !due || due < placed) {
-      message("editDatesMessage", "Ngày hoàn phải từ ngày đặt trở đi.", "error");
+      message("editOrderMessage", "Ngày hoàn phải từ ngày đặt trở đi.", "error");
       return;
     }
     const oldDate = placedDate.format(new Date(order.created_at));
-    const changes = {};
+    const changes = Object.fromEntries(Object.entries(next)
+      .filter(([key, value]) => value !== (order[key] ?? "")));
     if (placed !== oldDate) {
       const dayShift = Date.parse(placed) - Date.parse(oldDate);
       changes.created_at = new Date(Date.parse(order.created_at) + dayShift).toISOString();
     }
     if (due !== order.due_date) changes.due_date = due;
     if (!Object.keys(changes).length) {
-      message("editDatesMessage", "Chưa có thay đổi.");
+      message("editOrderMessage", "Chưa có thay đổi.");
       return;
     }
 
@@ -153,10 +209,10 @@
       renderOrders();
       if (detailOrderId === order.id) {
         renderDetails(data);
-        message("editDatesMessage", "Đã lưu ngày đặt và ngày hoàn.", "success");
+        message("editOrderMessage", "Đã lưu đơn hàng.", "success");
       }
     } catch (error) {
-      if (detailOrderId === order.id) message("editDatesMessage", "Không lưu được ngày: " + error.message, "error");
+      if (detailOrderId === order.id) message("editOrderMessage",  "Không lưu được đơn: " + error.message, "error");
     } finally {
       button.disabled = false;
     }
