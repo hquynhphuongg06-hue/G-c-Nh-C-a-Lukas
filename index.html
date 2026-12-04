@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102b4b">
   <title>Pink Order | Đặt hàng</title>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
 </head>
@@ -18,10 +18,19 @@
     </header>
 
     <form id="orderForm" class="panel">
-      <div id="firstOrder" class="order-item">
-      <section class="form-section">
-        <div class="section-heading"><div><h2>Thông tin đơn hàng</h2><p>Nhập chính xác tên Facebook để shop dễ liên hệ.</p></div></div>
+      <section class="form-section order-mode">
+        <label class="check-wrap"><input id="coupleMode" type="checkbox"> <strong>Đặt couple</strong></label>
+        <p class="muted" id="coupleHint">Tích ô để nhập hai món trong mỗi cặp.</p>
         <label class="field"><span>Tên khách hàng <b>*</b></span><input id="customerName" maxlength="80" required placeholder="Tên Facebook của bạn"></label>
+      </section>
+
+      <div id="orderItems">
+      <div id="firstOrder" class="order-item">
+        <header class="order-item-heading">
+          <h2 class="order-item-title">Đơn 1</h2>
+          <button class="secondary-button remove-order" type="button" hidden>Bỏ đơn</button>
+        </header>
+      <section class="form-section">
         <label class="field"><span>Text chính <b>*</b></span><input id="mainText" maxlength="160" required placeholder="Ví dụ: Hoa hồng"></label>
         <label class="field"><span>Text phụ</span><input id="subText" maxlength="160" placeholder="Không bắt buộc"></label>
       </section>
@@ -80,13 +89,12 @@
       </section>
 
       </div>
-      <div id="secondOrder" class="order-item" hidden></div>
-      <div class="couple-actions">
-        <button class="secondary-button" id="addOrder" type="button" aria-controls="secondOrder">+ Thêm đơn couple</button>
-        <button class="secondary-button" id="removeOrder" type="button" hidden>Bỏ đơn thứ hai</button>
       </div>
-      <div class="grand-total" id="coupleTotal" hidden>
-        <span>Tổng tiền hai đơn</span><strong id="combinedPrice" aria-live="polite">—</strong>
+      <div class="couple-actions">
+        <button class="secondary-button" id="addOrder" type="button" aria-controls="orderItems">+ Thêm đơn hàng</button>
+      </div>
+      <div class="grand-total" id="combinedTotal" hidden>
+        <span>Tổng tiền tất cả đơn</span><strong id="combinedPrice" aria-live="polite">—</strong>
       </div>
 
       <section class="form-section payment-section">
@@ -118,6 +126,6 @@
       <div id="historyEntries"></div>
     </details>
   </main>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

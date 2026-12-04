@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102b4b">
   <title>Quản lý đơn hàng | Pink Order</title>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
 </head>
@@ -67,7 +67,16 @@
   <dialog id="detailDialog" class="detail-dialog">
     <div class="dialog-head"><h2>Chi tiết đơn hàng</h2><button id="closeDialog" class="close-button" aria-label="Đóng">×</button></div>
     <div id="detailContent"></div>
+    <form id="editOrderDates" class="date-edit">
+      <h3>Chỉnh ngày đơn hàng</h3>
+      <div class="date-grid">
+        <label class="field"><span>Ngày đặt</span><input id="editCreatedDate" type="date" required></label>
+        <label class="field"><span>Ngày hoàn</span><input id="editDueDate" type="date" required></label>
+      </div>
+      <button class="secondary-button" id="saveOrderDates" type="submit">Lưu ngày</button>
+      <div id="editDatesMessage" class="message" role="status"></div>
+    </form>
   </dialog>
-  <script src="admin.js?v=4"></script>
+  <script src="admin.js?v=5"></script>
 </body>
 </html>

@@ -12,7 +12,11 @@
   const localDate = d => new Intl.DateTimeFormat("vi-VN",{day:"2-digit",month:"2-digit",year:"numeric"}).format(d);
   const form = $("orderForm");
   const firstOrder = $("firstOrder");
-  const secondOrder = $("secondOrder");
+  const items = $("orderItems");
+  const coupleMode = $("coupleMode");
+  const addOrder = $("addOrder");
+  const template = firstOrder.cloneNode(true);
+  let nextOrderId = 1;
   const customerName = $("customerName");
   const historyKey = "pink-order-history:" + location.pathname.replace(/index\.html$/, "");
   const orderFields = [];
@@ -35,47 +39,62 @@
     });
     field("orderDate").value = localDate(new Date());
     field("dueDate").min = todayISO();
-    orderFields.push({field, selectedMix});
+    orderFields.push({container, field, selectedMix});
+  }
+
+  function appendOrder() {
+    const suffix = "-order-" + ++nextOrderId;
+    const container = template.cloneNode(true);
+    container.querySelectorAll("[id]").forEach(element => { element.id += suffix; });
+    container.id += suffix;
+    items.append(container);
+    setupOrder(container, suffix);
+    return orderFields.at(-1);
+  }
+
+  function updateOrderLayout() {
+    const couple = coupleMode.checked;
+    $("coupleHint").textContent = couple
+      ? "Nhập text, màu và ngày hoàn riêng cho từng món trong cặp."
+      : "Tích ô để nhập hai món trong mỗi cặp.";
+    addOrder.textContent = couple ? "+ Thêm cặp couple" : "+ Thêm đơn hàng";
+    $("combinedTotal").hidden = orderFields.length === 1;
+    orderFields.forEach(({container}, index) => {
+      const title = couple ? `Cặp ${Math.floor(index / 2) + 1} · Món ${index % 2 + 1}` : `Đơn ${index + 1}`;
+      container.querySelector(".order-item-title").textContent = title;
+      const remove = container.querySelector(".remove-order");
+      remove.hidden = index === 0 || (couple && (index === 1 || index % 2 !== 0));
+      remove.textContent = couple ? "Bỏ cặp này" : "Bỏ đơn này";
+      remove.setAttribute("aria-label", couple ? `Bỏ cặp ${Math.floor(index / 2) + 1}` : `Bỏ đơn ${index + 1}`);
+      container.classList.toggle("pair-start", couple && index % 2 === 0);
+      container.classList.toggle("pair-end", couple && index % 2 !== 0);
+    });
+    refreshPrices();
   }
 
   setupOrder(firstOrder);
-  $("addOrder").addEventListener("click", () => {
-    const clone = firstOrder.cloneNode(true);
-    clone.querySelector("#customerName").closest("label").remove();
-    clone.querySelector("h2").textContent = "Đơn thứ hai";
-    clone.querySelector(".section-heading p").remove();
-    clone.querySelector(".total-section h2").textContent = "Tạm tính đơn thứ hai";
-    clone.querySelectorAll("[id]").forEach(element => { element.id += "-second"; });
-    clone.querySelectorAll("input, select, textarea").forEach(input => {
-      if (input.type === "checkbox") input.checked = input.defaultChecked;
-      else input.value = input.tagName === "SELECT" ? input.options[0]?.value ?? "" : input.defaultValue;
-    });
-    secondOrder.replaceChildren(...clone.children);
-    secondOrder.hidden = false;
-    $("removeOrder").hidden = false;
-    $("addOrder").hidden = true;
-    $("coupleTotal").hidden = false;
-    setupOrder(secondOrder, "-second");
-    $("totalPrice").closest(".grand-total").firstElementChild.textContent = "Tổng đơn thứ nhất";
-    refreshPrices();
-    $("mainText-second").focus();
+
+  coupleMode.addEventListener("change", () => {
+    if (coupleMode.checked && orderFields.length % 2 !== 0) appendOrder();
+    updateOrderLayout();
   });
 
-  function removeSecondOrder() {
-    if (secondOrder.hidden) return;
-    orderFields.pop();
-    secondOrder.replaceChildren();
-    secondOrder.hidden = true;
-    $("removeOrder").hidden = true;
-    $("addOrder").hidden = false;
-    $("coupleTotal").hidden = true;
-    $("totalPrice").closest(".grand-total").firstElementChild.textContent = "Tổng cộng";
-    refreshPrices();
-  }
+  addOrder.addEventListener("click", () => {
+    const added = appendOrder();
+    if (coupleMode.checked) appendOrder();
+    updateOrderLayout();
+    added.field("mainText").focus();
+  });
 
-  $("removeOrder").addEventListener("click", () => {
-    removeSecondOrder();
-    $("addOrder").focus();
+  items.addEventListener("click", event => {
+    const remove = event.target.closest(".remove-order");
+    if (!remove || remove.hidden || $("submitButton").disabled) return;
+    const index = orderFields.findIndex(order => order.container === remove.closest(".order-item"));
+    if (index < 1) return;
+    const removed = orderFields.splice(index, coupleMode.checked ? 2 : 1);
+    removed.forEach(order => order.container.remove());
+    updateOrderLayout();
+    addOrder.focus();
   });
 
   function countWords(s) { return s.trim() ? s.trim().split(/\s+/u).length : 0; }
@@ -132,7 +151,7 @@
 
   form.addEventListener("input", refreshPrices);
   form.addEventListener("change", refreshPrices);
-  refreshPrices();
+  updateOrderLayout();
 
   function readHistory() {
     try {
@@ -152,7 +171,7 @@
     }
     const [field, direction] = $("sortHistory").value.split("-");
     const sorted = [...entries].sort((a, b) => {
-      const placed = Date.parse(a.sent_at) - Date.parse(b.sent_at);
+      const placed = Date.parse(a.created_at || a.sent_at) - Date.parse(b.created_at || b.sent_at);
       const difference = field === "due" ? a.due_date.localeCompare(b.due_date) : placed;
       return difference * (direction === "desc" ? -1 : 1);
     });
@@ -161,20 +180,48 @@
       const heading = document.createElement("summary");
       heading.textContent = `Mã ${orderCode(entry.id)} · ${entry.main_text} · ${money(entry.total_price)}`;
       const info = document.createElement("dl");
+      const formatDate = date => date.split("-").reverse().join("/");
+      const formatPlaced = timestamp => new Date(timestamp).toLocaleString("vi-VN", {timeZone: "Asia/Ho_Chi_Minh"});
+      const values = {};
       for (const [label, value] of [
-        ["Gửi lúc", new Date(entry.sent_at).toLocaleString("vi-VN")],
+        ["Ngày đặt", formatPlaced(entry.created_at || entry.sent_at)],
         ["Tên khách", entry.customer_name], ["Text phụ", entry.sub_text || "—"],
-        ["Ngày hoàn", entry.due_date.split("-").reverse().join("/")],
+        ["Ngày hoàn", formatDate(entry.due_date)],
         ["Màu mực", entry.ink_color], ["Mix màu", entry.mix_color],
         ["Tỉa", entry.trim ? "Có" : "Không"], ["Màu giấy", entry.paper_color],
-        ["Ghi chú", entry.notes || "—"]
+        ["Ghi chú", entry.notes || "—"], ["Trạng thái", ""]
       ]) {
         const term = document.createElement("dt");
         const description = document.createElement("dd");
         term.textContent = label;
         description.textContent = value;
+        values[label] = description;
         info.append(term, description);
       }
+      const status = values["Trạng thái"];
+      status.textContent = "Đã gửi";
+      item.addEventListener("toggle", async () => {
+        if (!item.open || !supabase || status.dataset.loading) return;
+        status.dataset.loading = "true";
+        status.textContent = "Đang cập nhật…";
+        try {
+          const {data, error} = await supabase.rpc("get_order_status", {receipt_id: entry.id}).maybeSingle();
+          if (error) throw error;
+          if (!data) {
+            status.textContent = "Đơn không còn trên hệ thống.";
+            return;
+          }
+          entry.created_at = data.created_at;
+          entry.due_date = data.due_date;
+          values["Ngày đặt"].textContent = formatPlaced(data.created_at);
+          values["Ngày hoàn"].textContent = formatDate(data.due_date);
+          status.textContent = data.completed ? "Đã hoàn thành" : "Chưa hoàn thành";
+        } catch {
+          status.textContent = "Đã gửi · chưa tải được thông tin mới.";
+        } finally {
+          delete status.dataset.loading;
+        }
+      });
       item.append(heading, info);
       container.append(item);
     }
@@ -252,7 +299,7 @@
 
     button.disabled = true;
     $("addOrder").disabled = true;
-    $("removeOrder").disabled = true;
+    coupleMode.disabled = true;
     button.textContent = "Đang gửi đơn...";
     try {
       let receipts;
@@ -261,7 +308,7 @@
         if (error) throw error;
         receipts = [data];
       } else {
-        const {data, error} = await supabase.rpc("submit_couple_orders", {order_details: payloads});
+        const {data, error} = await supabase.rpc("submit_orders", {order_details: payloads});
         if (error) throw error;
         receipts = data;
       }
@@ -283,17 +330,17 @@
       }
       renderHistory(history);
       form.reset();
-      removeSecondOrder();
+      orderFields.splice(1).forEach(order => order.container.remove());
       $("orderDate").value = localDate(new Date());
       $("dueDate").min = todayISO();
-      refreshPrices();
+      updateOrderLayout();
     } catch (error) {
       msg.className = "message error";
       msg.textContent = "Chưa nhận được xác nhận gửi đơn. (" + error.message + ")";
     } finally {
       button.disabled = false;
       $("addOrder").disabled = false;
-      $("removeOrder").disabled = false;
+      coupleMode.disabled = false;
       button.textContent = "Gửi đơn hàng";
     }
   });

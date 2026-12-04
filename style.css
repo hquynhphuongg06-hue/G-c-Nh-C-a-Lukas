@@ -151,3 +151,45 @@
 }
 .history-sort { margin-bottom: 12px; }
 .history-sort select, .order-filters select { width: auto; }
+
+.order-mode .check-wrap {
+  font-size: 15px;
+  min-height: 30px;
+  cursor: pointer;
+}
+.order-mode .muted { margin: 4px 0 14px; }
+.order-item-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.order-item-title {
+  color: var(--blue-dark);
+  font-size: 17px;
+  margin: 0;
+}
+.order-item.pair-start, .order-item.pair-end {
+  margin-top: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--blue-soft);
+}
+.order-item.pair-start {
+  border-radius: 16px 16px 0 0;
+  margin-top: 16px;
+}
+.order-item.pair-end {
+  border-top: 0;
+  border-radius: 0 0 16px 16px;
+}
+.couple-actions { margin-top: 16px; }
+
+.date-edit {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.date-edit h3 { margin: 0 0 12px; font-size: 14px; }

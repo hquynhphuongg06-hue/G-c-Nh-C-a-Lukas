@@ -6,7 +6,13 @@
   const $ = id => document.getElementById(id);
   const money = n => new Intl.NumberFormat("vi-VN").format(Number(n)||0)+"đ";
   const fmtDate = s => s ? new Intl.DateTimeFormat("vi-VN").format(new Date(s+"T00:00:00")) : "—";
+  const vietnamTimeZone = "Asia/Ho_Chi_Minh";
+  const placedDate = new Intl.DateTimeFormat("sv-SE", {timeZone: vietnamTimeZone});
+  const placedDateTime = new Intl.DateTimeFormat("vi-VN", {
+    timeZone: vietnamTimeZone, dateStyle: "short", timeStyle: "short"
+  });
   let orders = [];
+  let detailOrderId;
 
   function message(id,text,type="") { const el=$(id); el.textContent=text; el.className="message "+type; }
   function escapeHtml(s="") { return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
@@ -47,7 +53,7 @@
     const list=orders.filter(o=>o.customer_name.toLocaleLowerCase("vi").includes(q)).sort(compareOrders);
     $("ordersBody").innerHTML=list.length ? list.map(o=>`
       <tr>
-        <td><strong>${escapeHtml(o.customer_name)}</strong><small>${new Date(o.created_at).toLocaleString("vi-VN")}</small></td>
+        <td><strong>${escapeHtml(o.customer_name)}</strong><small>${placedDateTime.format(new Date(o.created_at))}</small></td>
         <td>${escapeHtml(o.main_text)}${o.sub_text?`<small>Phụ: ${escapeHtml(o.sub_text)}</small>`:""}</td>
         <td>${fmtDate(o.due_date)}</td>
         <td><strong>${money(o.total_price)}</strong></td>
@@ -90,18 +96,70 @@
       button.disabled = false;
     }
   });
-  $("ordersBody").addEventListener("click",e=>{
-    const id=e.target.dataset.detail;if(!id)return;
-    const o=orders.find(x=>x.id===id);if(!o)return;
+  function renderDetails(o) {
+    $("editCreatedDate").value = placedDate.format(new Date(o.created_at));
+    $("editDueDate").value = o.due_date;
     const rows=[
       ["Tên khách hàng",o.customer_name],["Text chính",o.main_text],["Text phụ",o.sub_text||"Không có"],
       ["Màu mực",o.ink_color],["Mix màu",o.mix_color],["Tỉa",o.trim?"Có":"Không"],
-      ["Màu giấy",o.paper_color],["Ngày đặt",new Date(o.created_at).toLocaleString("vi-VN")],
+      ["Màu giấy",o.paper_color],["Ngày đặt",placedDateTime.format(new Date(o.created_at))],
       ["Ngày hoàn",fmtDate(o.due_date)],["Lưu ý",o.notes||"Không có"],["Tổng tiền",money(o.total_price)],
       ["Trạng thái",o.completed?"Đã hoàn thành":"Chưa hoàn thành"]
     ];
     $("detailContent").innerHTML=rows.map(([k,v])=>`<div class="detail-row"><span>${escapeHtml(k)}</span><strong>${escapeHtml(v)}</strong></div>`).join("");
+  }
+
+  $("ordersBody").addEventListener("click", event => {
+    const id = event.target.dataset.detail;
+    const order = orders.find(item => item.id === id);
+    if (!order) return;
+    detailOrderId = id;
+    renderDetails(order);
+    message("editDatesMessage", "");
     $("detailDialog").showModal();
+  });
+
+  $("editOrderDates").addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = $("saveOrderDates");
+    const order = orders.find(item => item.id === detailOrderId);
+    if (!order || button.disabled) return;
+
+    const placed = $("editCreatedDate").value;
+    const due = $("editDueDate").value;
+    if (!placed || !due || due < placed) {
+      message("editDatesMessage", "Ngày hoàn phải từ ngày đặt trở đi.", "error");
+      return;
+    }
+    const oldDate = placedDate.format(new Date(order.created_at));
+    const changes = {};
+    if (placed !== oldDate) {
+      const dayShift = Date.parse(placed) - Date.parse(oldDate);
+      changes.created_at = new Date(Date.parse(order.created_at) + dayShift).toISOString();
+    }
+    if (due !== order.due_date) changes.due_date = due;
+    if (!Object.keys(changes).length) {
+      message("editDatesMessage", "Chưa có thay đổi.");
+      return;
+    }
+
+    button.disabled = true;
+    try {
+      const {data, error} = await sb.from("orders").update(changes)
+        .eq("id", order.id).select("*").maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("Không tìm thấy đơn hoặc tài khoản thiếu quyền sửa.");
+      orders = orders.map(item => item.id === order.id ? data : item);
+      renderOrders();
+      if (detailOrderId === order.id) {
+        renderDetails(data);
+        message("editDatesMessage", "Đã lưu ngày đặt và ngày hoàn.", "success");
+      }
+    } catch (error) {
+      if (detailOrderId === order.id) message("editDatesMessage", "Không lưu được ngày: " + error.message, "error");
+    } finally {
+      button.disabled = false;
+    }
   });
   $("closeDialog").addEventListener("click",()=>$("detailDialog").close());
 

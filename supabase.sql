@@ -186,3 +186,48 @@ $$;
 
 revoke all on function public.submit_couple_orders(jsonb) from public;
 grant execute on function public.submit_couple_orders(jsonb) to anon, authenticated;
+
+-- Gửi toàn bộ danh sách trong một giao dịch và trả mã đơn theo thứ tự nhập.
+create or replace function public.submit_orders(order_details jsonb)
+returns jsonb
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if jsonb_typeof(order_details) is distinct from 'array' then
+    raise exception 'Danh sách đơn không hợp lệ';
+  end if;
+  if jsonb_array_length(order_details) = 0 then
+    raise exception 'Vui lòng nhập ít nhất một đơn';
+  end if;
+
+  return (
+    select jsonb_agg(to_jsonb(receipt) order by item.position)
+    from jsonb_array_elements(order_details) with ordinality as item(details, position)
+    cross join lateral public.submit_order(item.details) as receipt
+  );
+end;
+$$;
+
+revoke all on function public.submit_orders(jsonb) from public;
+grant execute on function public.submit_orders(jsonb) to anon, authenticated;
+
+-- Chỉnh ngày trong trang quản trị. Giá đã lưu giữ nguyên khi cập nhật ngày.
+grant update (created_at, due_date) on table public.orders to authenticated;
+
+-- Mã UUID đầy đủ được lưu trên trình duyệt sau khi gửi đơn.
+-- Chỉ trả ngày và trạng thái của đúng đơn khớp mã.
+create or replace function public.get_order_status(receipt_id uuid)
+returns table (created_at timestamptz, due_date date, completed boolean)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select o.created_at, o.due_date, o.completed
+  from public.orders o
+  where o.id = receipt_id;
+$$;
+
+revoke all on function public.get_order_status(uuid) from public;
+grant execute on function public.get_order_status(uuid) to anon, authenticated;
