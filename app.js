@@ -160,6 +160,16 @@
     }
   }
 
+  const historyPlacedDate = new Intl.DateTimeFormat("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric"
+  });
+
+  function historyHeading(entry) {
+    const placed = historyPlacedDate.format(new Date(entry.created_at || entry.sent_at));
+    const due = entry.due_date.split("-").reverse().join("/");
+    return `Mã ${orderCode(entry.id)} · ${entry.main_text} · ${money(entry.total_price)} · Ngày đặt ${placed} · Ngày hoàn ${due}`;
+  }
+
   function renderHistory(entries) {
     const container = $("historyEntries");
     container.replaceChildren();
@@ -176,7 +186,7 @@
     for (const entry of sorted) {
       const item = document.createElement("details");
       const heading = document.createElement("summary");
-      heading.textContent = `Mã ${orderCode(entry.id)} · ${entry.main_text} · ${money(entry.total_price)}`;
+      heading.textContent = historyHeading(entry);
       const info = document.createElement("dl");
       const formatDate = date => date.split("-").reverse().join("/");
       const formatPlaced = timestamp => new Date(timestamp).toLocaleString("vi-VN", {timeZone: "Asia/Ho_Chi_Minh"});
@@ -210,7 +220,7 @@
             return;
           }
           Object.assign(entry, data);
-          heading.textContent = `Mã ${orderCode(entry.id)} · ${entry.main_text} · ${money(entry.total_price)}`;
+          heading.textContent = historyHeading(entry);
           values["Ngày đặt"].textContent = formatPlaced(entry.created_at);
           values["Ngày hoàn"].textContent = formatDate(entry.due_date);
           values["Tên khách"].textContent = entry.customer_name;
