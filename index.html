@@ -4,43 +4,43 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102b4b">
-  <title>Mẫu Đặt Đơn Viết</title>
-  <link rel="stylesheet" href="style.css?v=6">
+  <title>Đặt Art | Chữ viết theo yêu cầu &amp; decor</title>
+  <link rel="stylesheet" href="style.css?v=8">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
 </head>
 <body>
   <main class="page-shell">
     <header class="hero">
-      <h1>Phiếu Đặt Đơn</h1>
-      <p class="subtitle">Điền thông tin bên dưới để gửi yêu cầu đặt Art nhé!</p>
-      <p class="payment-notice"><strong>Lưu ý: Thanh toán trước.</strong></p>
+      <h1>Đặt art chữ &amp; decor</h1>
+      <p class="subtitle">Một cái tên, một lời nhắn hay một kỷ niệm. Chọn nội dung, màu mực và màu giấy để shop làm bản art theo ý bạn.</p>
+      <p class="payment-notice"><strong>Thanh toán trước khi shop bắt đầu làm art.</strong></p>
     </header>
 
     <form id="orderForm" class="panel">
       <section class="form-section order-mode">
-        <label class="check-wrap"><input id="coupleMode" type="checkbox"> <strong>Art Couple</strong></label>
-        <p class="muted" id="coupleHint">Tích tại đây nếu bbi đặt đơn Couple nha! Ghi rõ chụp đôi dưới phần lưu ý nhé!</p>
+        <label class="check-wrap"><input id="coupleMode" type="checkbox"> <strong>Đặt một cặp art</strong></label>
+        <p class="muted" id="coupleHint">Chọn mục này nếu muốn đặt hai bản art đi cùng nhau.</p>
         <label class="field"><span>Tên khách hàng <b>*</b></span><input id="customerName" maxlength="80" required placeholder="Tên Facebook của bạn"></label>
       </section>
 
       <div id="orderItems">
       <div id="firstOrder" class="order-item">
         <header class="order-item-heading">
-          <h2 class="order-item-title">Đơn 1</h2>
-          <button class="secondary-button remove-order" type="button" hidden>Bỏ đơn</button>
+          <h2 class="order-item-title">Bản art 1</h2>
+          <button class="secondary-button remove-order" type="button" hidden>Bỏ bản art</button>
         </header>
       <section class="form-section">
-        <label class="field"><span>Text chính <b>*</b></span><input id="mainText" maxlength="160" required placeholder="Ví dụ: Hoa hồng"></label>
-        <label class="field"><span>Text phụ</span><input id="subText" maxlength="160" placeholder="Không bắt buộc"></label>
+        <label class="field"><span>Chữ chính <b>*</b></span><input id="mainText" maxlength="160" required placeholder="Ví dụ: Hoa"></label>
+        <label class="field"><span>Chữ phụ</span><input id="subText" maxlength="160" placeholder="Ví dụ: Gửi người mình thương"></label>
       </section>
 
       <section class="form-section">
-        <div class="section-heading"><div><h2>Màu sắc & kiểu hoàn thiện</h2><p>Chọn màu theo mong muốn của bạn.</p></div></div>
+        <div class="section-heading"><div><h2>Màu sắc &amp; hoàn thiện</h2><p>Phối màu mực và màu giấy theo phong cách bạn thích.</p></div></div>
         <label class="field"><span>Màu mực <b>*</b></span><select id="inkColor" required></select></label>
         <fieldset class="mix-field" id="mixColors">
           <legend>Mix màu</legend>
-          <p class="muted">Tích các màu bạn muốn mix. Mỗi màu thêm 3.000đ.</p>
+          <p class="muted">Chọn màu để phối thêm. Mỗi màu phối thêm 3.000đ.</p>
           <label class="check-wrap no-mix"><input id="noMix" type="checkbox" checked> Không mix màu</label>
           <div class="mix-options" id="mixOptions">
             <label class="mix-choice"><input type="checkbox" name="mixColor" value="Đen"><span class="swatch" style="--swatch:#22252b" aria-hidden="true"></span><span>Đen</span></label>
@@ -57,12 +57,12 @@
             <label class="mix-choice"><input type="checkbox" name="mixColor" value="Nâu"><span class="swatch" style="--swatch:#89563c" aria-hidden="true"></span><span>Nâu</span></label>
           </div>
         </fieldset>
-        <label class="field"><span>Tỉa <b>*</b></span><select id="trim" required><option value="no">Không</option><option value="yes">Có (+5.000đ)</option></select></label>
+        <label class="field"><span>Tỉa trang trí <b>*</b></span><select id="trim" required><option value="no">Không</option><option value="yes">Có (+5.000đ)</option></select></label>
         <label class="field"><span>Màu giấy <b>*</b></span><select id="paperColor" required></select></label>
       </section>
 
       <section class="form-section">
-        <div class="section-heading"><div><h2>Thời gian hoàn thành</h2><p>Ngày đặt được ghi nhận tự động khi bạn gửi đơn.</p></div></div>
+        <div class="section-heading"><div><h2>Hẹn ngày hoàn thành</h2><p>Ngày đặt được ghi nhận tự động khi bạn gửi đơn.</p></div></div>
         <div class="date-grid">
           <label class="field"><span>Ngày đặt</span><input id="orderDate" type="text" readonly></label>
           <label class="field"><span>Ngày hoàn mong muốn <b>*</b></span><input id="dueDate" type="date" required></label>
@@ -71,29 +71,29 @@
       </section>
 
       <section class="form-section total-section">
-        <div class="section-heading"><div><h2>Tạm tính đơn hàng</h2><p>Giá được cập nhật tự động theo lựa chọn của bạn.</p></div></div>
+        <div class="section-heading"><div><h2>Tạm tính bản art</h2><p>Chữ chính tính theo số chữ cái. Ví dụ, “Hoa” có 3 chữ cái và giá 9.000đ.</p></div></div>
         <div class="price-lines">
-          <div><span>Text chính (<strong id="wordCount">0</strong> chữ)</span><strong id="mainPrice">0đ</strong></div>
-          <div><span>Text phụ</span><strong>Miễn phí</strong></div>
+          <div><span>Chữ chính (<strong id="letterCount">0</strong> chữ cái)</span><strong id="mainPrice">0đ</strong></div>
+          <div><span>Chữ phụ</span><strong>Miễn phí</strong></div>
           <div><span>Phụ phí mix màu</span><strong id="mixPrice" aria-live="polite">0đ</strong></div>
           <div><span>Phụ phí tỉa</span><strong id="trimPrice">0đ</strong></div>
           <div><span>Phụ phí ngày hoàn</span><strong id="rushPrice">—</strong></div>
         </div>
         <div class="grand-total"><span>Tổng cộng</span><strong id="totalPrice">—</strong></div>
-        <p class="price-disclaimer">Đây là giá tạm tính theo quy tắc của shop. Shop sẽ xác nhận đơn sau khi nhận được thông tin.</p>
+        <p class="price-disclaimer">1–3 chữ cái: 9.000đ · 4–6 chữ cái: 12.000đ · Mỗi chữ cái từ chữ thứ 7: thêm 600đ. Khoảng trắng, số và ký hiệu không tính vào số chữ cái.</p>
       </section>
 
       </div>
       </div>
       <div class="couple-actions">
-        <button class="secondary-button" id="addOrder" type="button" aria-controls="orderItems">+ Thêm đơn</button>
+        <button class="secondary-button" id="addOrder" type="button" aria-controls="orderItems">+ Thêm bản art</button>
       </div>
       <div class="grand-total" id="combinedTotal" hidden>
-        <span>Tổng tiền tất cả đơn</span><strong id="combinedPrice" aria-live="polite">—</strong>
+        <span>Tổng tiền các bản art</span><strong id="combinedPrice" aria-live="polite">—</strong>
       </div>
 
       <section class="form-section">
-        <label class="field"><span>Yêu cầu cho tất cả đơn</span><textarea id="notes" rows="3" maxlength="1000" placeholder="Ghi yêu cầu chung cho lượt đặt này"></textarea></label>
+        <label class="field"><span>Ghi chú về chữ và decor</span><textarea id="notes" rows="3" maxlength="1000" placeholder="Ví dụ: chữ mềm, phối màu nhẹ hoặc thêm họa tiết hoa nhỏ. Ghi chú áp dụng cho cả lượt đặt."></textarea></label>
       </section>
 
       <section class="form-section payment-section">
@@ -107,12 +107,12 @@
         </div>
       </section>
 
-      <button class="submit-button" id="submitButton" type="submit">Gửi đơn hàng</button>
+      <button class="submit-button" id="submitButton" type="submit">Gửi đơn đặt art</button>
       <p class="form-footnote">Bạn có thể xem lại các đơn đã gửi thành công ở phần lịch sử trên trình duyệt này.</p>
       <div id="formMessage" class="message" role="status" aria-live="polite"></div>
     </form>
     <details class="panel order-history" id="orderHistory">
-      <summary>Lịch sử đơn hàng</summary>
+      <summary>Lịch sử đặt art</summary>
       <p class="muted">Lịch sử lưu trên trình duyệt này sau khi gửi đơn thành công.</p>
       <label class="history-sort" for="sortHistory">Sắp xếp
         <select id="sortHistory" class="search-input">
@@ -125,6 +125,6 @@
       <div id="historyEntries"></div>
     </details>
   </main>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

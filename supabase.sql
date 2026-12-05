@@ -29,7 +29,7 @@ returns trigger
 language plpgsql
 as $$
 declare
-  words integer;
+  letters integer;
   base_price integer;
   trim_fee integer;
   mix_fee integer := 0;
@@ -42,16 +42,23 @@ declare
   hours_left numeric;
   deadline timestamptz;
 begin
-  words := case
-    when length(trim(coalesce(new.main_text,''))) = 0 then 0
-    else cardinality(regexp_split_to_array(trim(new.main_text), E'\\s+'))
-  end;
+  -- Dùng lại giá chữ chính của đơn cũ nếu admin chỉ đổi tùy chọn khác.
+  if tg_op = 'UPDATE' then
+    if new.main_text is not distinct from old.main_text then
+      letters := old.main_word_count;
+      base_price := old.main_price;
+    end if;
+  end if;
 
-  if words = 1 then base_price := 9000;
-  elsif words = 2 then base_price := 25000;
-  elsif words = 3 then base_price := 30000;
-  elsif words > 3 then base_price := 30000 + (words - 3) * 4000;
-  else base_price := 0;
+  if base_price is null then
+    letters := char_length(regexp_replace(new.main_text collate pg_catalog."und-x-icu", '[^[:alpha:]]', '', 'g'));
+    if letters = 0 then
+      raise exception 'Chữ chính cần có ít nhất một chữ cái';
+    elsif letters <= 3 then
+      base_price := 9000;
+    else
+      base_price := 12000 + greatest(0, letters - 6) * 600;
+    end if;
   end if;
 
   if new.mix_color not in ('Không mix màu', 'gradient') then
@@ -90,7 +97,7 @@ begin
     end if;
   end if;
 
-  new.main_word_count := words;
+  new.main_word_count := letters;
   new.main_price := base_price;
   new.trim_price := trim_fee;
   new.rush_price := rush_fee;
@@ -249,7 +256,7 @@ grant execute on function public.get_order_status(uuid) to anon, authenticated;
 create or replace function public.get_order_details(receipt_id uuid)
 returns table (
   customer_name text, main_text text, sub_text text, ink_color text, mix_color text,
-  trim boolean, paper_color text, notes text, created_at timestamptz, due_date date,
+  "trim" boolean, paper_color text, notes text, created_at timestamptz, due_date date,
   completed boolean, total_price integer
 )
 language sql
